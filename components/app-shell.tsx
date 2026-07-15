@@ -1,12 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Bell, CheckCheck, ClipboardList, FileText, LayoutDashboard, LogOut, Settings, ShieldCheck, UserRound, X } from "lucide-react";
 import { Logo } from "./logo";
 
 export function AppShell({ children, area = "customer", active = "dashboard" }: { children: React.ReactNode; area?: "customer" | "admin"; active?: string }) {
   const [openMenu, setOpenMenu] = useState<"notifications" | "account" | null>(null);
+  const router = useRouter();
+  async function exitDemo() {
+    if (area === "admin") await fetch("/api/admin/logout", { method: "POST" });
+    setOpenMenu(null);
+    router.push(area === "admin" ? "/admin/login" : "/");
+    router.refresh();
+  }
   const customer = [
     { key: "dashboard", label: "Ringkasan", href: "/dashboard", icon: LayoutDashboard },
     { key: "brief", label: "Brief saya", href: "/dashboard/brief", icon: ClipboardList },
@@ -52,7 +60,7 @@ export function AppShell({ children, area = "customer", active = "dashboard" }: 
               <button className="avatar" aria-label="Buka menu akun" aria-expanded={openMenu === "account"} onClick={() => setOpenMenu(openMenu === "account" ? null : "account")}>SA</button>
               {openMenu === "account" && <div className="top-popover account-popover">
                 <div className="account-summary"><span className="avatar large">SA</span><div><b>Satria Adi</b><small>{area === "admin" ? "Lead analyst" : "Pelanggan"}</small></div></div>
-                <nav><Link href={area === "admin" ? "/admin/settings" : "/dashboard/settings"} onClick={()=>setOpenMenu(null)}><UserRound size={16}/> Profil dan pengaturan</Link><Link href="/" onClick={()=>setOpenMenu(null)}><LogOut size={16}/> Keluar dari demo</Link></nav>
+                <nav><Link href={area === "admin" ? "/admin/settings" : "/dashboard/settings"} onClick={()=>setOpenMenu(null)}><UserRound size={16}/> Profil dan pengaturan</Link><button type="button" onClick={exitDemo}><LogOut size={16}/> Keluar dari demo</button></nav>
               </div>}
             </div>
           </div>
